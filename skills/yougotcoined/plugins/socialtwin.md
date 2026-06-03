@@ -20,6 +20,9 @@ Base URL: `{{SOCIALTWIN_API}}` (default `https://api.waifi.app/v1/st`). Network:
 
 ### `GET /resolve`
 Resolve a Twitch login (or numeric user id) to its twin address.
+- **Normalize the handle first.** Users paste things like `https://www.twitch.tv/Name`, `twitch.tv/Name`,
+  `@Name`, or trailing slashes/query strings. Strip to the bare login: drop any scheme/`www.`/`twitch.tv/`
+  prefix, a leading `@`, and anything after a `/` or `?`. Twitch logins are case-insensitive — lowercase it.
 - `web_request GET {{SOCIALTWIN_API}}/resolve?login=<twitch_username>` — or `?userId=<numeric>` (exactly one).
 - **200** → `{ login, userId, twinAddress, deployed, chainId, profile: { displayName, avatarUrl } }`
 - Echo `profile.displayName` and `twinAddress` back to the user before any action. `deployed:false` is
@@ -51,6 +54,11 @@ Use in Detection to confirm the service is up.
    returns the result.
 4. On success, report `coinAddress` and `launchTx`. If `alreadyExisted:true`, tell the user the coin
    already existed and **no charge** was made.
+5. **Payment succeeded but no coin yet:** if the response settled the $1 but does not return a
+   `coinAddress` (e.g. `status:"paid_pending_launch"` or a `5xx` after `complete_x402_request`), do
+   **not** tell the user their money is lost. Tell them the $1 was received and the launch is being
+   completed or refunded, and to retry the same streamer shortly — relaunching is idempotent (an
+   existing/queued coin returns `alreadyExisted:true` with no second charge).
 > [!IMPORTANT]
 > Never exceed `maxPayment: "1.00"`. If the 402 challenge asks for more than $1, or for a
 > non-Base / non-USDC payment, STOP and report it — never substitute a manual transfer.
