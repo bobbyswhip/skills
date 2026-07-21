@@ -11,7 +11,7 @@ on Base, and can have a tradeable coin.
 - **Launch** a coin for a streamer who doesn't have one ($1 USDC via x402)
 
 API: `https://api.waifi.app/v1/st` (Base mainnet, chainId 8453).
-See `SKILL.md` and `plugins/yougotcoined.md`.
+The complete skill is in `SKILL.md`.
 
 Every value-moving step is unsigned calldata executed through Base MCP's `send_calls`,
 so the user approves it in their own wallet. The API never holds funds and never asks
